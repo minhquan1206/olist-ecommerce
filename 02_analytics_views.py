@@ -23,6 +23,7 @@ def create_views(conn: sqlite3.Connection) -> None:
         FROM orders o
         JOIN order_items i ON o.order_id = i.order_id
         WHERE o.order_status NOT IN ('canceled', 'unavailable')
+          AND substr(o.order_purchase_timestamp, 1, 7) BETWEEN '2017-01' AND '2018-08'
         GROUP BY 1
         ORDER BY 1;
 
@@ -37,7 +38,11 @@ def create_views(conn: sqlite3.Connection) -> None:
         FROM order_items i
         JOIN orders o ON i.order_id = o.order_id
         LEFT JOIN products p ON i.product_id = p.product_id
-        LEFT JOIN order_reviews r ON o.order_id = r.order_id
+        LEFT JOIN (
+            SELECT order_id, AVG(review_score) AS review_score
+            FROM order_reviews
+            GROUP BY order_id
+        ) r ON o.order_id = r.order_id
         WHERE o.order_status = 'delivered'
         GROUP BY 1
         ORDER BY gmv DESC;
@@ -46,14 +51,18 @@ def create_views(conn: sqlite3.Connection) -> None:
         CREATE VIEW v_delivery_sla_reviews AS
         SELECT
             CASE
-                WHEN julianday(order_delivered_customer_date) > julianday(order_estimated_delivery_date)
+                WHEN date(order_delivered_customer_date) > date(order_estimated_delivery_date)
                 THEN 'Late' ELSE 'On-Time / Early'
             END AS delivery_status,
             COUNT(DISTINCT o.order_id) AS orders_count,
             ROUND(AVG(julianday(o.order_delivered_customer_date) - julianday(o.order_purchase_timestamp)), 2) AS avg_lead_days,
             ROUND(AVG(r.review_score), 2) AS avg_review_score
         FROM orders o
-        LEFT JOIN order_reviews r ON o.order_id = r.order_id
+        LEFT JOIN (
+            SELECT order_id, AVG(review_score) AS review_score
+            FROM order_reviews
+            GROUP BY order_id
+        ) r ON o.order_id = r.order_id
         WHERE o.order_status = 'delivered'
           AND o.order_delivered_customer_date IS NOT NULL
           AND o.order_estimated_delivery_date IS NOT NULL
