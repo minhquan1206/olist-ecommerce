@@ -1,0 +1,6 @@
+﻿payment_type,tx_count,avg_installments,total_paid
+credit_card,76795,3.51,12542084.19
+boleto,19784,1.0,2869361.27
+voucher,5775,1.0,379436.87
+debit_card,1529,1.0,217989.79
+not_defined,3,1.0,0.0
