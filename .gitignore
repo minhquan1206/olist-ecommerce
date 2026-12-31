@@ -1,0 +1,16 @@
+@'
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.db
+*.sqlite*
+data/
+data_clean/
+exports/*.csv
+!exports/olist_overview.png
+'@ | Out-File -FilePath .\.gitignore -Encoding utf8
+*.db
+data/
+data_clean/
+.env
